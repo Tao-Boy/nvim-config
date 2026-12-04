@@ -33,7 +33,6 @@ local specs = {
 	gh("akinsho/toggleterm.nvim"),
 	gh("windwp/nvim-autopairs"),
 	-- coding
-	{ src = gh("L3MON4D3/LuaSnip"), version = vim.version.range("2") },
 	{ src = gh("saghen/blink.cmp"), version = vim.version.range("1") },
 	gh("stevearc/conform.nvim"),
 	-- AI

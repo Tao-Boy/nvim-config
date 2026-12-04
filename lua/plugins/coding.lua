@@ -1,26 +1,29 @@
 local load = require("utils.load")
 
 ---------------------------------------------------------------------------
--- LuaSnip + blink.cmp (loaded on first insert / cmdline use)
+-- Local autosnippets and blink.cmp
 ---------------------------------------------------------------------------
-load.on({ "InsertEnter", "CmdlineEnter" }, function()
-	local luasnip = require("luasnip")
-	luasnip.config.setup({ enable_autosnippets = true })
-	require("luasnip.loaders.from_lua").lazy_load({ paths = { vim.fn.stdpath("config") .. "/snippets" } })
-	vim.keymap.set({ "i", "s" }, "<C-h>", "<Plug>luasnip-next-choice")
+local snippet_types = { tex = "tex", markdown = "markdown", typst = "typst" }
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("user.snippet_filetypes", { clear = true }),
+	callback = function(ev)
+		local ft = snippet_types[ev.match:match("^[^.]+")]
+		if ft or package.loaded.snippets then
+			require("snippets").attach(ev.buf, ft)
+		end
+	end,
+})
 
+load.on({ "InsertEnter", "CmdlineEnter" }, function()
 	require("blink.cmp").setup({
 		keymap = {
 			preset = "none",
 			["<CR>"] = { "accept", "fallback" },
-			["<Tab>"] = { "snippet_forward", "fallback" },
-			["<S-Tab>"] = { "snippet_backward", "fallback" },
 			["<C-u>"] = { "cancel", "fallback" },
 			["<C-n>"] = { "select_next", "fallback" },
 			["<C-p>"] = { "select_prev", "fallback" },
 		},
 		appearance = { nerd_font_variant = "mono" },
-		snippets = { preset = "luasnip" },
 		completion = {
 			menu = {
 				border = "rounded",
