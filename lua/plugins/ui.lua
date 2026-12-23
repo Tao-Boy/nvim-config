@@ -1,33 +1,4 @@
-local github = require("utils.github")
 local icons = require("utils.custom").icons
-
-local startup ---@type {ms: number, loaded: integer, total: integer}?
-local function startup_section()
-	if not startup then
-		local now = vim.uv.clock_gettime("realtime")
-		local plugins = require("zpack.api").get_plugins()
-		local loaded = 0
-		for _, plugin in ipairs(plugins) do
-			if plugin.status == "loaded" then
-				loaded = loaded + 1
-			end
-		end
-		startup = {
-			ms = (now.sec * 1e9 + now.nsec - vim.v.starttime) / 1e6,
-			loaded = loaded,
-			total = #plugins,
-		}
-	end
-	return {
-		align = "center",
-		text = {
-			{ "⚡ Neovim loaded ", hl = "footer" },
-			{ ("%d/%d"):format(startup.loaded, startup.total), hl = "special" },
-			{ " plugins in ", hl = "footer" },
-			{ ("%.2fms"):format(startup.ms), hl = "special" },
-		},
-	}
-end
 
 local function lsp_clients()
 	local names = vim.tbl_map(function(client)
@@ -38,7 +9,7 @@ end
 
 return {
 	{
-		github.source("folke/snacks.nvim"),
+		"folke/snacks.nvim",
 		lazy = false,
 		priority = 1000,
 		opts = {
@@ -85,7 +56,7 @@ return {
 					{ section = "header" },
 					{ section = "keys", padding = 1 },
 					{ section = "recent_files", title = "Recent Files", limit = 5, padding = 1, indent = 2 },
-					startup_section,
+					{ section = "startup" },
 				},
 			},
 		},
@@ -124,8 +95,7 @@ return {
 		end,
 	},
 	{
-		github.source("folke/persistence.nvim"),
-		main = "persistence",
+		"folke/persistence.nvim",
 		event = { "BufReadPost", "BufNewFile" },
 		keys = {
 			{ "<leader>qs", function() require("persistence").load() end, desc = "Restore Session" },
@@ -136,9 +106,8 @@ return {
 		opts = {},
 	},
 	{
-		github.source("folke/noice.nvim"),
-		main = "noice",
-		dependencies = { github.source("MunifTanjim/nui.nvim") },
+		"folke/noice.nvim",
+		dependencies = { "MunifTanjim/nui.nvim" },
 		event = "VeryLazy",
 		opts = {
 			lsp = {
@@ -148,7 +117,6 @@ return {
 			},
 			presets = { bottom_search = true, command_palette = true, long_message_to_split = true },
 			routes = {
-				{ filter = { event = "msg_show", find = "vim.pack" } },
 				{
 					filter = {
 						event = "msg_show",
@@ -165,7 +133,7 @@ return {
 		},
 	},
 	{
-		github.source("folke/which-key.nvim"),
+		"folke/which-key.nvim",
 		event = { "BufReadPost", "BufNewFile" },
 		keys = {
 			{
@@ -195,8 +163,8 @@ return {
 		end,
 	},
 	{
-		github.source("nvim-lualine/lualine.nvim"),
-		dependencies = { github.source("nvim-tree/nvim-web-devicons") },
+		"nvim-lualine/lualine.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
 		event = { "BufReadPost", "BufNewFile" },
 		config = function()
 			local auto = require("lualine.themes.auto")
@@ -244,8 +212,8 @@ return {
 		end,
 	},
 	{
-		github.source("akinsho/bufferline.nvim"),
-		dependencies = { github.source("nvim-tree/nvim-web-devicons") },
+		"akinsho/bufferline.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
 		event = { "BufReadPost", "BufNewFile" },
 		config = function()
 			vim.o.tabline = " "
@@ -272,7 +240,7 @@ return {
 		end,
 	},
 	{
-		github.source("Bekaboo/dropbar.nvim"),
+		"Bekaboo/dropbar.nvim",
 		event = { "BufReadPost", "BufNewFile" },
 		config = function()
 			require("dropbar").setup({

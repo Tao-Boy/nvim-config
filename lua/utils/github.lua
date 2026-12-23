@@ -21,6 +21,11 @@ function M.source(repo)
 	return get_prefix() .. repo
 end
 
+---@return string
+function M.url_format()
+	return get_prefix() .. "%s.git"
+end
+
 ---@param url string
 ---@return string
 function M.proxy_url(url)
