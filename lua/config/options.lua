@@ -1,5 +1,6 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
+vim.g.have_nerd_font = true
 vim.g.no_plugin_maps = true
 vim.g.tex_flavor = "latex"
 
@@ -9,15 +10,18 @@ for _, provider in ipairs({ "node", "perl", "python3", "ruby" }) do
 	vim.g["loaded_" .. provider .. "_provider"] = 0
 end
 
--- Disable unused built-in plugins (oil.nvim replaces netrw)
+-- Disable unused built-in plugins (oil.nvim replaces netrw and nvim.dir)
 for _, plugin in ipairs({
+	"2html_plugin",
 	"gzip",
 	"matchit",
 	"netrw",
 	"netrwPlugin",
+	"nvim_dir_plugin",
 	"remote_plugins",
 	"tar",
 	"tarPlugin",
+	"tutor_mode_plugin",
 	"zip",
 	"zipPlugin",
 }) do
@@ -37,6 +41,7 @@ opt.signcolumn = "yes"
 opt.fillchars = { eob = " ", diff = "\u{2591}" }
 opt.list = false
 opt.wrap = false
+opt.smoothscroll = true
 opt.conceallevel = 0
 opt.pumblend = 20
 opt.winborder = "rounded" -- default border for every floating window (LSP hover, diagnostics, ...)
@@ -61,14 +66,14 @@ opt.tabstop = 4
 opt.shiftwidth = 4
 opt.expandtab = true
 opt.smartindent = true
-opt.formatoptions:remove({ "r", "o" }) -- no comment continuation
 
 -- Search
-opt.hlsearch = false
+opt.hlsearch = true
 opt.ignorecase = true
 opt.smartcase = true
 
 -- Files, undo & sessions
+opt.confirm = true
 opt.undofile = true
 opt.undolevels = 1000
 opt.backup = false
@@ -83,9 +88,9 @@ opt.shada = "'100,<50,s10,h"
 -- Folding: foldexpr is set per window from treesitter / LSP (see config/treesitter.lua & config/lsp.lua)
 opt.foldmethod = "expr"
 opt.foldexpr = "0"
-opt.foldenable = false
+opt.foldenable = true
 opt.foldlevel = 99
-opt.foldlevelstart = 1
+opt.foldlevelstart = 99
 opt.foldcolumn = "0"
 opt.foldtext = ""
 opt.foldnestmax = 4

@@ -29,8 +29,8 @@ for _, lhs in ipairs({ "gO", "gra", "gri", "grn", "grr", "grt", "grx" }) do
 end
 
 local function set_keymaps(buf)
-	local map = function(lhs, rhs, desc)
-		vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc })
+	local function map(lhs, rhs, desc, mode)
+		vim.keymap.set(mode or "n", lhs, rhs, { buffer = buf, silent = true, desc = desc })
 	end
 	map("gr", vim.lsp.buf.references, "[R]eferences")
 	map("gi", vim.lsp.buf.implementation, "[I]mplementations")
@@ -39,7 +39,7 @@ local function set_keymaps(buf)
 	map("gO", vim.lsp.buf.document_symbol, "Doc symb[O]ls")
 	map("gD", vim.lsp.buf.declaration, "[D]eclaration")
 	map("gd", vim.lsp.buf.definition, "[D]efinition")
-	map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
+	map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction", { "n", "x" })
 	map("<leader>cn", vim.lsp.buf.rename, "[C]ode Item Re[N]ame")
 	map("<leader>cd", vim.diagnostic.open_float, "[C]ode [D]iagnostic")
 end

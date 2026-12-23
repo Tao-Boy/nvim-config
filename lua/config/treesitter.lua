@@ -21,20 +21,17 @@ local function has_query(lang, name)
 	return ok and query ~= nil
 end
 
-local predicates_added = false
 -- Per-language capability cache. Filetypes without a parser do not repeatedly search
 -- the runtimepath on every FileType event.
 local cache = {} ---@type table<string, {highlights: boolean, folds: boolean}>
 
+--- Invalidate cached language capabilities (call after installing new parsers).
+function M.clear_cache()
+	cache = {}
+end
+
 local function capabilities(lang)
 	if not cache[lang] then
-		if not predicates_added then
-			predicates_added = true
-			-- Some upstream queries use #is-not? local.
-			vim.treesitter.query.add_predicate("is-not?", function()
-				return true
-			end, { force = true })
-		end
 		local ok, parser_added = pcall(vim.treesitter.language.add, lang)
 		local highlights = ok and parser_added and has_query(lang, "highlights") or false
 		cache[lang] = { highlights = highlights, folds = highlights and has_query(lang, "folds") or false }
@@ -105,9 +102,9 @@ local excluded = {
 }
 local lists = { "parameters", "parameter_list", "arguments", "argument_list", "type_arguments", "type_parameters" }
 
-local function matches(type, patterns)
+local function matches(node_type, patterns)
 	for _, p in ipairs(patterns) do
-		if type:find(p) then
+		if node_type:find(p) then
 			return true
 		end
 	end
@@ -116,13 +113,13 @@ end
 
 local function find(node, key)
 	while node do
-		local type = node:type()
+		local node_type = node:type()
 		if key == "a" then
 			local parent = node:parent()
 			if parent and node:named() and matches(parent:type(), lists) then
 				return node
 			end
-		elseif matches(type, objects[key]) and not matches(type, excluded) then
+		elseif matches(node_type, objects[key]) and not matches(node_type, excluded) then
 			return node
 		end
 		node = node:parent()
@@ -132,8 +129,12 @@ end
 ---@return integer, integer, integer, integer
 local function inner_range(node)
 	local body = node:field("body")[1] or node:field("consequence")[1] or node
-	local first, last = body:named_child(0), body:named_child(body:named_child_count() - 1)
-	if not first then
+	local count = body:named_child_count()
+	if count == 0 then
+		return body:range()
+	end
+	local first, last = body:named_child(0), body:named_child(count - 1)
+	if not first or not last then
 		return body:range()
 	end
 	local sr, sc = first:range()
@@ -144,26 +145,29 @@ end
 ---@return integer, integer, integer, integer
 local function outer_param_range(node)
 	local sr, sc, er, ec = node:range()
-	local next, prev = node:next_sibling(), node:prev_sibling()
-	if next and next:type() == "," then
-		local after = next:next_named_sibling()
+	local next_sib, prev_sib = node:next_sibling(), node:prev_sibling()
+	if next_sib and next_sib:type() == "," then
+		local after = next_sib:next_named_sibling()
 		if after then
 			er, ec = after:start()
 		else
-			_, _, er, ec = next:range()
+			_, _, er, ec = next_sib:range()
 		end
-	elseif prev and prev:type() == "," then
-		local before = prev:prev_named_sibling()
+	elseif prev_sib and prev_sib:type() == "," then
+		local before = prev_sib:prev_named_sibling()
 		if before then
 			_, _, sr, sc = before:range()
 		else
-			sr, sc = prev:start()
+			sr, sc = prev_sib:start()
 		end
 	end
 	return sr, sc, er, ec
 end
 
 local function select_range(sr, sc, er, ec)
+	local max_row = math.max(vim.api.nvim_buf_line_count(0) - 1, 0)
+	sr = math.min(sr, max_row)
+	er = math.min(er, max_row)
 	-- treesitter ranges are end-exclusive
 	if ec == 0 and er > sr then
 		er = er - 1
