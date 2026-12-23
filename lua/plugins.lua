@@ -1,24 +1,7 @@
 local treesitter = require("treesitter")
 
--- GitHub mirror proxy (override with NVIM_GITHUB_PROXY; set 0/false/direct/none to bypass).
-local default_proxy = "https://v4.gh-proxy.org/github.com/"
-local function gh_prefix()
-	local env = vim.env.NVIM_GITHUB_PROXY
-	if not env or env == "" then
-		return default_proxy
-	end
-	if env == "0" or env == "false" or env == "direct" or env == "none" then
-		return "https://github.com/"
-	end
-	return env:sub(-1) == "/" and env or (env .. "/")
-end
-
 local function gh(repo)
-	return gh_prefix() .. repo
-end
-
-local function proxy_url(url)
-	return (url:gsub("^https://github%.com/", gh_prefix(), 1))
+	return "https://github.com/" .. repo
 end
 
 local function map(mode, lhs, rhs, desc)
@@ -294,23 +277,6 @@ require("dropbar").setup({
 
 local ts = require("nvim-treesitter")
 ts.setup({ install_dir = vim.fn.stdpath("data") .. "/site" })
-
-local function use_ts_proxy()
-	local parsers = require("nvim-treesitter.parsers")
-	for _, lang in ipairs(treesitter.languages) do
-		local info = parsers[lang] and parsers[lang].install_info
-		if info and info.url and info.url:match("^https://github%.com/") then
-			info.url = proxy_url(info.url)
-		end
-	end
-end
-
-vim.api.nvim_create_autocmd("User", {
-	group = vim.api.nvim_create_augroup("user.treesitter.proxy", { clear = true }),
-	pattern = "TSUpdate",
-	callback = use_ts_proxy,
-})
-use_ts_proxy()
 
 if vim.fn.executable("tree-sitter") == 1 then
 	local ok, installed = pcall(ts.get_installed)
