@@ -16,7 +16,7 @@ return {
 				for _, lang in ipairs(treesitter.languages) do
 					local info = parsers[lang] and parsers[lang].install_info
 					if info and info.url and info.url:match("^https://github.com/") then
-						info.url = "https://gh-proxy.org/" .. info.url
+						info.url = github.proxy_url(info.url)
 					end
 				end
 			end
