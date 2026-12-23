@@ -17,7 +17,12 @@ vim.api.nvim_create_autocmd("BufEnter", {
 	group = vim.api.nvim_create_augroup("user.oil", { clear = true }),
 	callback = function(ev)
 		if is_dir(ev.file) then
-			vim.cmd.Oil(vim.fn.fnameescape(ev.file))
+			local dir = ev.file
+			vim.schedule(function()
+				if vim.api.nvim_buf_is_valid(ev.buf) and vim.api.nvim_get_current_buf() == ev.buf then
+					vim.cmd.Oil(vim.fn.fnameescape(dir))
+				end
+			end)
 		end
 	end,
 })
