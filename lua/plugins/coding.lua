@@ -1,8 +1,6 @@
-local github = require("utils.github")
-
 return {
 	{
-		github.source("L3MON4D3/LuaSnip"),
+		"L3MON4D3/LuaSnip",
 		event = { "InsertEnter", "CmdlineEnter" },
 		config = function()
 			local luasnip = require("luasnip")
@@ -18,10 +16,9 @@ return {
 		end,
 	},
 	{
-		github.source("saghen/blink.cmp"),
-		main = "blink.cmp",
-		dependencies = { github.source("L3MON4D3/LuaSnip") },
-		version = vim.version.range("1"),
+		"saghen/blink.cmp",
+		dependencies = { "L3MON4D3/LuaSnip" },
+		version = "1.*",
 		event = { "InsertEnter", "CmdlineEnter" },
 		opts = {
 			keymap = {
@@ -80,8 +77,7 @@ return {
 		},
 	},
 	{
-		github.source("stevearc/conform.nvim"),
-		main = "conform",
+		"stevearc/conform.nvim",
 		event = { "BufReadPre", "BufNewFile" },
 		cmd = { "ConformInfo" },
 		keys = {

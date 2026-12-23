@@ -1,8 +1,6 @@
-local github = require("utils.github")
-
 return {
 	{
-		github.source("lervag/vimtex"),
+		"lervag/vimtex",
 		ft = { "tex", "bib" },
 		init = function()
 			-- vimtex reads these globals from its ftplugin, so they must be set first.

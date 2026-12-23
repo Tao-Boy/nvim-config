@@ -1,5 +1,3 @@
-local github = require("utils.github")
-
 local function is_dir(name)
 	return name ~= "" and not name:find("^%w+://") and vim.fn.isdirectory(name) == 1
 end
@@ -29,8 +27,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 
 return {
 	{
-		github.source("folke/flash.nvim"),
-		main = "flash",
+		"folke/flash.nvim",
 		keys = {
 			{
 				",",
@@ -52,8 +49,7 @@ return {
 		},
 	},
 	{
-		github.source("stevearc/oil.nvim"),
-		main = "oil",
+		"stevearc/oil.nvim",
 		lazy = not has_dir_arg,
 		cmd = "Oil",
 		keys = {
@@ -84,8 +80,7 @@ return {
 		},
 	},
 	{
-		github.source("hedyhli/outline.nvim"),
-		main = "outline",
+		"hedyhli/outline.nvim",
 		cmd = { "Outline", "OutlineOpen" },
 		keys = {
 			{ "<leader>o", "<Cmd>Outline<CR>", desc = "Outline" },
@@ -95,8 +90,7 @@ return {
 		},
 	},
 	{
-		github.source("akinsho/toggleterm.nvim"),
-		main = "toggleterm",
+		"akinsho/toggleterm.nvim",
 		cmd = { "ToggleTerm", "TermExec" },
 		keys = {
 			{ [[<C-\>]], "<Cmd>ToggleTerm<CR>", mode = { "n", "t" }, desc = "Toggle Terminal" },
@@ -114,8 +108,7 @@ return {
 		},
 	},
 	{
-		github.source("windwp/nvim-autopairs"),
-		main = "nvim-autopairs",
+		"windwp/nvim-autopairs",
 		event = "InsertEnter",
 		opts = {},
 	},

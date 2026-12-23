@@ -3,7 +3,8 @@ local treesitter = require("config.treesitter")
 
 return {
 	{
-		github.source("nvim-treesitter/nvim-treesitter"),
+		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
 		event = { "BufReadPre", "BufNewFile" },
 		cmd = { "TSInstall", "TSUpdate", "TSUninstall", "TSLog" },
 		build = ":TSUpdate",
