@@ -1,30 +1,4 @@
-local load = require("utils.load")
-
----------------------------------------------------------------------------
--- vimtex: configured through globals, must be set before the ftplugin runs
----------------------------------------------------------------------------
-vim.g.vimtex_view_method = "general"
-vim.g.vimtex_view_general_viewer = "echo"
-vim.g.vimtex_compiler_method = "latexmk"
-vim.g.vimtex_fold_enabled = 1
-vim.g.vimtex_compiler_latexmk = {
-	-- keep aux files in RAM where available (Linux); latexmk's default elsewhere (Windows)
-	aux_dir = vim.fn.isdirectory("/dev/shm") == 1 and "/dev/shm/" or nil,
-	out_dir = "./",
-	callback = 1,
-	continuous = 1,
-	options = { "-synctex=0" },
-}
-
--- Loaded with the first tex / bib buffer. The built-in ftplugin and indent script have
--- already run for it by then, so run those FileType autocmds again: they undo the built-in
--- ones (b:undo_ftplugin) and now find vimtex's first ('runtimepath' puts it before $VIMRUNTIME).
-load.on("FileType", function(ev)
-	load.packadd("vimtex")
-	for _, group in ipairs({ "filetypeplugin", "filetypeindent" }) do
-		pcall(vim.api.nvim_exec_autocmds, "FileType", { group = group, pattern = ev.match, modeline = false })
-	end
-end, { "tex", "bib" })
+local github = require("utils.github")
 
 ---------------------------------------------------------------------------
 -- typst: live preview served by tinymist itself (no plugin), opened in the browser.
@@ -53,7 +27,6 @@ local function exec(client, buf, command, args, on_result)
 	end)
 end
 
---- Scroll the preview to the cursor position.
 local function sync(buf)
 	local preview = previews[task_id(buf)]
 	if preview then
@@ -87,7 +60,7 @@ local function toggle(buf, client)
 		{
 			"--task-id",
 			id,
-			"--data-plane-host=127.0.0.1:0", -- random free ports
+			"--data-plane-host=127.0.0.1:0",
 			"--control-plane-host=127.0.0.1:0",
 			"--invert-colors=auto",
 			vim.api.nvim_buf_get_name(buf),
@@ -95,7 +68,6 @@ local function toggle(buf, client)
 	}, function(result)
 		local group = vim.api.nvim_create_augroup("user.typst_preview." .. id, { clear = true })
 		previews[id] = { client = client, group = group }
-		-- follow the cursor (CursorHold: once it rests for 'updatetime')
 		vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 			group = group,
 			buffer = buf,
@@ -137,3 +109,24 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		end, { buffer = buf, desc = "Typst: Sync Preview to Cursor" })
 	end,
 })
+
+return {
+	{
+		github.source("lervag/vimtex"),
+		ft = { "tex", "bib" },
+		init = function()
+			-- vimtex reads these globals from its ftplugin, so they must be set first.
+			vim.g.vimtex_view_method = "general"
+			vim.g.vimtex_view_general_viewer = "echo"
+			vim.g.vimtex_compiler_method = "latexmk"
+			vim.g.vimtex_fold_enabled = 1
+			vim.g.vimtex_compiler_latexmk = {
+				aux_dir = vim.fn.isdirectory("/dev/shm") == 1 and "/dev/shm/" or nil,
+				out_dir = "./",
+				callback = 1,
+				continuous = 1,
+				options = { "-synctex=0" },
+			}
+		end,
+	},
+}

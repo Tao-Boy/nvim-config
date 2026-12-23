@@ -1,6 +1,6 @@
 -- Native treesitter setup (no nvim-treesitter):
 --   * highlighting / folding via vim.treesitter for every filetype with a parser + queries
---   * extra grammars are fetched by vim.pack (see plugins/init.lua) and compiled here
+--   * extra grammars are fetched by vim.pack (see plugins/treesitter.lua) and compiled here
 --   * small node-type based textobjects (af/if, ac/ic, aa/ia, ...); incremental selection
 --     uses the built-in `an` / `in` / `]n` / `[n` mappings
 local M = {}

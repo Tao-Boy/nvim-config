@@ -11,7 +11,7 @@ require("config.highlights")
 require("config.autocmds")
 require("config.keymaps")
 require("config.treesitter")
-require("plugins")
+require("config.zpack")
 
 -- LSP & diagnostics are loaded with the first real file, after it has been drawn
 -- (vim.lsp.enable() attaches to buffers whose FileType already fired).
