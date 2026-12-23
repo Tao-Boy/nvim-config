@@ -10,7 +10,7 @@ local function clear_bg(name)
 end
 
 local function apply()
-	-- Rainbow Colors
+	-- Rainbow Colors (used by snacks.indent)
 	set_hl(0, "RainbowRed", { fg = "#E06C75" })
 	set_hl(0, "RainbowYellow", { fg = "#E5C07B" })
 	set_hl(0, "RainbowBlue", { fg = "#61AFEF" })
@@ -41,13 +41,7 @@ local function apply()
 	set_hl(0, "StatusLineTerm", { link = "StatusLine" })
 	set_hl(0, "StatusLineTermNC", { link = "StatusLine" })
 
-	-- Virtual Text
-	set_hl(0, "VirtualTextHint", { link = "DiagnosticHint" })
-	set_hl(0, "VirtualTextInfo", { link = "DiagnosticInfo" })
-	set_hl(0, "VirtualTextWarning", { link = "DiagnosticWarn" })
-	set_hl(0, "VirtualTextError", { link = "DiagnosticError" })
-
-	-- highlight line number and foldcolum
+	-- Highlight line number and foldcolumn
 	set_hl(0, "CursorLineNr", { fg = "#ff9e64", bold = true })
 	set_hl(0, "FoldColumn", { fg = "#ffffff", bg = "NONE", bold = true })
 end

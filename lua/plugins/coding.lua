@@ -14,7 +14,7 @@ return {
 			require("luasnip.loaders.from_lua").lazy_load({
 				paths = { vim.fn.stdpath("config") .. "/snippets" },
 			})
-			vim.keymap.set({ "i", "s" }, "<C-h>", "<Plug>luasnip-next-choice")
+			vim.keymap.set({ "i", "s" }, "<C-h>", "<Plug>luasnip-next-choice", { desc = "Next snippet choice" })
 		end,
 	},
 	{
@@ -29,6 +29,9 @@ return {
 				["<C-u>"] = { "cancel", "fallback" },
 				["<C-n>"] = { "select_next", "fallback" },
 				["<C-p>"] = { "select_prev", "fallback" },
+				["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
+				["<C-b>"] = { "scroll_documentation_up", "fallback" },
+				["<C-f>"] = { "scroll_documentation_down", "fallback" },
 				["<Tab>"] = { "snippet_forward", "fallback" },
 				["<S-Tab>"] = { "snippet_backward", "fallback" },
 			},
@@ -78,17 +81,31 @@ return {
 	{
 		github.source("stevearc/conform.nvim"),
 		event = { "BufReadPre", "BufNewFile" },
+		cmd = { "ConformInfo" },
 		keys = {
-			{ "<leader>F", function() require("conform").format() end, mode = { "n", "v" }, desc = "Format Document" },
+			{
+				"<leader>F",
+				function()
+					require("conform").format({ async = true, lsp_format = "fallback" })
+				end,
+				mode = { "n", "x" },
+				desc = "Format Document",
+			},
 		},
 		opts = {
-			format_on_save = { timeout_ms = 1000, lsp_format = "fallback" },
+			format_on_save = function(bufnr)
+				if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+					return
+				end
+				return { timeout_ms = 1000, lsp_format = "fallback" }
+			end,
 			formatters_by_ft = {
 				yaml = { "yamlfmt" },
 				nix = { "alejandra" },
 				lua = { "stylua" },
 				rust = { "rustfmt" },
 				python = { "ruff_format" },
+				c = { "clang_format" },
 				cpp = { "clang_format" },
 				css = { "dprint" },
 				markdown = { "prettier" },

@@ -51,7 +51,15 @@ return {
 			indent = {
 				scope = {
 					char = "┃",
-					hl = { "RainbowRed", "RainbowYellow", "RainbowBlue", "RainbowOrange", "RainbowGreen", "RainbowViolet", "RainbowCyan" },
+					hl = {
+						"RainbowRed",
+						"RainbowYellow",
+						"RainbowBlue",
+						"RainbowOrange",
+						"RainbowGreen",
+						"RainbowViolet",
+						"RainbowCyan",
+					},
 				},
 			},
 			dashboard = {
@@ -84,11 +92,13 @@ return {
 		config = function(_, opts)
 			local Snacks = require("snacks")
 			Snacks.setup(opts)
+
 			local function pick(name, picker_opts)
 				return function()
 					Snacks.picker[name](picker_opts)
 				end
 			end
+
 			vim.keymap.set("n", "<leader>ff", pick("files"), { desc = "Find Files" })
 			vim.keymap.set("n", "<leader>fg", pick("grep"), { desc = "Grep" })
 			vim.keymap.set("n", "<leader>fb", pick("buffers"), { desc = "Buffers" })
@@ -96,11 +106,32 @@ return {
 			vim.keymap.set("n", "<leader>fd", pick("diagnostics"), { desc = "Diagnostics" })
 			vim.keymap.set("n", "<leader>fc", pick("files", { cwd = vim.fn.stdpath("config") }), { desc = "Find Config File" })
 			vim.keymap.set({ "n", "x" }, "<leader>fw", pick("grep_word", { live = true }), { desc = "Visual selection or word" })
+
+			-- Toggles
+			Snacks.toggle.diagnostics():map("<leader>td")
+			Snacks.toggle.inlay_hints():map("<leader>th")
+			Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>tw")
+			Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>tr")
+			Snacks.toggle({
+				name = "Autoformat (Global)",
+				get = function()
+					return not vim.g.disable_autoformat
+				end,
+				set = function(state)
+					vim.g.disable_autoformat = not state
+				end,
+			}):map("<leader>tf")
 		end,
 	},
 	{
 		github.source("folke/persistence.nvim"),
 		event = { "BufReadPost", "BufNewFile" },
+		keys = {
+			{ "<leader>qs", function() require("persistence").load() end, desc = "Restore Session" },
+			{ "<leader>qS", function() require("persistence").select() end, desc = "Select Session" },
+			{ "<leader>ql", function() require("persistence").load({ last = true }) end, desc = "Restore Last Session" },
+			{ "<leader>qd", function() require("persistence").stop() end, desc = "Don't Save Current Session" },
+		},
 		opts = {},
 	},
 	{
@@ -109,7 +140,8 @@ return {
 		event = "VeryLazy",
 		opts = {
 			lsp = {
-				progress = { enabled = true, view = "mini" },
+				-- Native LspProgress -> vim.ui.progress_status in lualine handles LSP progress
+				progress = { enabled = false },
 				override = { ["vim.lsp.util.convert_input_to_markdown_lines"] = true },
 			},
 			presets = { bottom_search = true, command_palette = true, long_message_to_split = true },
@@ -134,16 +166,29 @@ return {
 		github.source("folke/which-key.nvim"),
 		event = { "BufReadPost", "BufNewFile" },
 		keys = {
-			{ "<leader>?", function() require("which-key").show({ global = false }) end, desc = "Buffer Local Keymaps (which-key)" },
+			{
+				"<leader>?",
+				function()
+					require("which-key").show({ global = false })
+				end,
+				desc = "Buffer Local Keymaps (which-key)",
+			},
 		},
 		config = function()
 			local wk = require("which-key")
-			wk.setup({ show_help = false, preset = "helix", icons = { mappings = vim.g.have_nerd_font }, win = { border = "rounded", title_pos = "center" } })
+			wk.setup({
+				show_help = false,
+				preset = "helix",
+				icons = { mappings = vim.g.have_nerd_font },
+				win = { border = "rounded", title_pos = "center" },
+			})
 			wk.add({
 				{ "<leader>b", group = "Buffer Operations" },
 				{ "<leader>c", group = "Code Operations" },
 				{ "<leader>f", group = "Find Operations" },
 				{ "<leader>l", group = "Latex" },
+				{ "<leader>q", group = "Session" },
+				{ "<leader>t", group = "Toggle" },
 			})
 		end,
 	},
@@ -165,7 +210,10 @@ return {
 					section_separators = { left = "", right = "" },
 					disabled_filetypes = { statusline = { "snacks_dashboard" } },
 					globalstatus = true,
-					refresh = { statusline = 1000, events = { "WinEnter", "BufEnter", "BufWritePost", "ModeChanged", "LspAttach", "LspDetach" } },
+					refresh = {
+						statusline = 1000,
+						events = { "WinEnter", "BufEnter", "BufWritePost", "ModeChanged", "LspAttach", "LspDetach" },
+					},
 				},
 				sections = {
 					lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
@@ -173,13 +221,23 @@ return {
 					lualine_c = { { lsp_clients, icon = "" }, { vim.ui.progress_status }, "diagnostics" },
 					lualine_x = { "filename" },
 					lualine_y = { "filetype", "progress" },
-					lualine_z = { { function() return os.date(" %H:%M") end, separator = { right = "" }, left_padding = 2 } },
+					lualine_z = {
+						{
+							function()
+								return os.date(" %H:%M")
+							end,
+							separator = { right = "" },
+							left_padding = 2,
+						},
+					},
 				},
 				inactive_sections = { lualine_c = { "filename" }, lualine_x = { "location" } },
 			})
 			vim.api.nvim_create_autocmd("Progress", {
 				group = vim.api.nvim_create_augroup("user.lualine", { clear = true }),
-				callback = function() require("lualine").refresh({ place = { "statusline" } }) end,
+				callback = function()
+					require("lualine").refresh({ place = { "statusline" } })
+				end,
 			})
 		end,
 	},
@@ -213,7 +271,7 @@ return {
 	},
 	{
 		github.source("Bekaboo/dropbar.nvim"),
-		event = { "BufReadPre", "BufNewFile" },
+		event = { "BufReadPost", "BufNewFile" },
 		config = function()
 			require("dropbar").setup({
 				icons = { kinds = { symbols = icons.kind_with_space } },
@@ -221,7 +279,8 @@ return {
 				bar = {
 					hover = false,
 					enable = function(buf, win)
-						if not vim.api.nvim_buf_is_valid(buf)
+						if
+							not vim.api.nvim_buf_is_valid(buf)
 							or not vim.api.nvim_win_is_valid(win)
 							or vim.fn.win_gettype(win) ~= ""
 							or vim.wo[win].winbar ~= ""
