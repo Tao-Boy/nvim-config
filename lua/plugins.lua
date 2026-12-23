@@ -99,7 +99,6 @@ Snacks.setup({
 			{ section = "header" },
 			{ section = "keys", padding = 1 },
 			{ section = "recent_files", title = "Recent Files", limit = 5, padding = 1, indent = 2 },
-			{ section = "startup" },
 		},
 	},
 })
