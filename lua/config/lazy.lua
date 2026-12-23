@@ -24,6 +24,7 @@ require("lazy").setup({
 		lazy = true,
 	},
 	git = {
+		filter = true,
 		url_format = github.url_format(),
 	},
 	install = {
@@ -46,6 +47,8 @@ require("lazy").setup({
 				"matchit",
 				"netrw",
 				"netrwPlugin",
+				"nvim.dir",
+				"rplugin",
 				"tar",
 				"tarPlugin",
 				"tohtml",

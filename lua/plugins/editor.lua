@@ -2,29 +2,6 @@ local function is_dir(name)
 	return name ~= "" and not name:find("^%w+://") and vim.fn.isdirectory(name) == 1
 end
 
-local has_dir_arg = false
-for _, arg in ipairs(vim.fn.argv()) do
-	if is_dir(arg) then
-		has_dir_arg = true
-		break
-	end
-end
-
--- If a directory is opened later in a session (e.g. `:e some_dir`), delegate to Oil.
-vim.api.nvim_create_autocmd("BufEnter", {
-	group = vim.api.nvim_create_augroup("user.oil", { clear = true }),
-	callback = function(ev)
-		if is_dir(ev.file) then
-			local dir = ev.file
-			vim.schedule(function()
-				if vim.api.nvim_buf_is_valid(ev.buf) and vim.api.nvim_get_current_buf() == ev.buf then
-					vim.cmd.Oil(vim.fn.fnameescape(dir))
-				end
-			end)
-		end
-	end,
-})
-
 return {
 	{
 		"folke/flash.nvim",
@@ -50,7 +27,6 @@ return {
 	},
 	{
 		"stevearc/oil.nvim",
-		lazy = not has_dir_arg,
 		cmd = "Oil",
 		keys = {
 			{
@@ -61,6 +37,28 @@ return {
 				desc = "Open parent directory",
 			},
 		},
+		init = function()
+			-- Load immediately if Neovim was launched with a directory argument; otherwise hijack `:e dir` lazily.
+			for _, arg in ipairs(vim.fn.argv()) do
+				if is_dir(arg) then
+					require("lazy").load({ plugins = { "oil.nvim" } })
+					break
+				end
+			end
+			vim.api.nvim_create_autocmd("BufEnter", {
+				group = vim.api.nvim_create_augroup("user.oil", { clear = true }),
+				callback = function(ev)
+					if is_dir(ev.file) then
+						local dir = ev.file
+						vim.schedule(function()
+							if vim.api.nvim_buf_is_valid(ev.buf) and vim.api.nvim_get_current_buf() == ev.buf then
+								vim.cmd.Oil(vim.fn.fnameescape(dir))
+							end
+						end)
+					end
+				end,
+			})
+		end,
 		opts = {
 			watch_for_changes = true,
 			view_options = { show_hidden = true },

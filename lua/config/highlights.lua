@@ -1,8 +1,29 @@
--- Transparent backgrounds and a few custom groups, re-applied after every :colorscheme
+-- Transparent backgrounds and custom highlight groups, re-applied after every :colorscheme.
 local set_hl = vim.api.nvim_set_hl
 
---- Drop a group's background but keep the rest of the color scheme's definition (text color,
---- bold, ...). `set_hl(0, name, { bg = "NONE" })` would replace the whole group.
+local rainbow = {
+	RainbowRed = "#E06C75",
+	RainbowYellow = "#E5C07B",
+	RainbowBlue = "#61AFEF",
+	RainbowOrange = "#D19A66",
+	RainbowGreen = "#98C379",
+	RainbowViolet = "#C678DD",
+	RainbowCyan = "#56B6C2",
+}
+
+local transparent_groups = {
+	"Normal",
+	"NormalFloat",
+	"FloatBorder",
+	"Pmenu",
+	"StatusLine",
+	"TabLineFill",
+	"SignColumn",
+	"CursorLine",
+	"WinBar",
+	"WinBarNC",
+}
+
 local function clear_bg(name)
 	local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
 	hl.bg, hl.ctermbg = nil, nil
@@ -10,38 +31,18 @@ local function clear_bg(name)
 end
 
 local function apply()
-	-- Rainbow Colors (used by snacks.indent)
-	set_hl(0, "RainbowRed", { fg = "#E06C75" })
-	set_hl(0, "RainbowYellow", { fg = "#E5C07B" })
-	set_hl(0, "RainbowBlue", { fg = "#61AFEF" })
-	set_hl(0, "RainbowOrange", { fg = "#D19A66" })
-	set_hl(0, "RainbowGreen", { fg = "#98C379" })
-	set_hl(0, "RainbowViolet", { fg = "#C678DD" })
-	set_hl(0, "RainbowCyan", { fg = "#56B6C2" })
+	for name, fg in pairs(rainbow) do
+		set_hl(0, name, { fg = fg })
+	end
 
-	-- Window Separator (before the float groups: FloatBorder links to it)
 	set_hl(0, "WinSeparator", { fg = "#878787" })
-
-	-- Transparent background: editor, floats/popups, status/tab/win bars, sign column.
-	for _, group in ipairs({
-		"Normal", -- NormalNC / EndOfBuffer link to it
-		"NormalFloat",
-		"FloatBorder",
-		"Pmenu",
-		"StatusLine",
-		"TabLineFill",
-		"SignColumn",
-		"CursorLine",
-		"WinBar",
-		"WinBarNC",
-	}) do
+	for _, group in ipairs(transparent_groups) do
 		clear_bg(group)
 	end
+
 	set_hl(0, "StatusLineNC", { link = "StatusLine" })
 	set_hl(0, "StatusLineTerm", { link = "StatusLine" })
 	set_hl(0, "StatusLineTermNC", { link = "StatusLine" })
-
-	-- Highlight line number and foldcolumn
 	set_hl(0, "CursorLineNr", { fg = "#ff9e64", bold = true })
 	set_hl(0, "FoldColumn", { fg = "#ffffff", bg = "NONE", bold = true })
 end

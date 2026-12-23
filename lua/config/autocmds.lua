@@ -5,7 +5,7 @@ local function autocmd(event, opts)
 end
 
 autocmd("FileType", {
-	desc = "Disable automatic comment continuation across all filetypes",
+	desc = "Disable automatic comment continuation",
 	callback = function()
 		vim.opt_local.formatoptions:remove({ "r", "o" })
 	end,
@@ -32,12 +32,12 @@ autocmd("FileType", {
 	pattern = { "help", "qf", "man", "checkhealth", "notify", "lspinfo" },
 	callback = function(args)
 		vim.bo[args.buf].buflisted = false
-		vim.keymap.set(
-			"n",
-			"q",
-			"<Cmd>close<CR>",
-			{ buffer = args.buf, silent = true, nowait = true, desc = "Close window" }
-		)
+		vim.keymap.set("n", "q", "<Cmd>close<CR>", {
+			buffer = args.buf,
+			silent = true,
+			nowait = true,
+			desc = "Close window",
+		})
 	end,
 })
 
@@ -59,15 +59,14 @@ autocmd("BufReadPost", {
 			return
 		end
 		local mark = vim.api.nvim_buf_get_mark(buf, '"')
-		local line_count = vim.api.nvim_buf_line_count(buf)
-		if mark[1] > 0 and mark[1] <= line_count then
+		if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(buf) then
 			pcall(vim.api.nvim_win_set_cursor, 0, mark)
 		end
 	end,
 })
 
 autocmd("BufWritePre", {
-	desc = "Create missing parent directories before saving a file",
+	desc = "Create missing parent directories before saving",
 	callback = function(args)
 		if args.match:match("^%w%w+:[\\/][\\/]") then
 			return
@@ -77,11 +76,10 @@ autocmd("BufWritePre", {
 	end,
 })
 
--- Temporarily hide diagnostics while jumping through snippet placeholders without
--- clobbering manual diagnostic toggles or running on every Insert->Normal exit.
+-- Temporarily hide diagnostics while jumping through snippet placeholders.
 local diag_disabled_by_select = false
 autocmd("ModeChanged", {
-	desc = "Hide diagnostics while jumping through snippet placeholders",
+	desc = "Hide diagnostics in select mode",
 	pattern = "*:s",
 	callback = function()
 		if vim.diagnostic.is_enabled() then
@@ -97,27 +95,6 @@ autocmd("ModeChanged", {
 		if diag_disabled_by_select then
 			diag_disabled_by_select = false
 			vim.diagnostic.enable(true)
-		end
-	end,
-})
-
--- Sync terminal background with Normal only when Normal actually has an opaque bg
-local osc11_sent = false
-autocmd({ "UIEnter", "ColorScheme" }, {
-	desc = "Sync terminal background with Normal when opaque",
-	callback = function()
-		local bg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
-		if bg then
-			osc11_sent = true
-			vim.api.nvim_ui_send(string.format("\027]11;#%06x\027\\", bg))
-		end
-	end,
-})
-autocmd("UILeave", {
-	desc = "Reset terminal background if OSC 11 was sent",
-	callback = function()
-		if osc11_sent then
-			vim.api.nvim_ui_send("\027]111\027\\")
 		end
 	end,
 })

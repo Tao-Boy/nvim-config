@@ -1,10 +1,75 @@
+local github = require("utils.github")
+local treesitter = require("config.treesitter")
+
 return {
 	{
-		"L3MON4D3/LuaSnip",
-		event = { "InsertEnter", "CmdlineEnter" },
+		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
+		event = { "BufReadPre", "BufNewFile" },
+		cmd = { "TSInstall", "TSUpdate", "TSUninstall", "TSLog" },
+		build = ":TSUpdate",
 		config = function()
-			local luasnip = require("luasnip")
-			luasnip.config.set_config({
+			local ts = require("nvim-treesitter")
+			ts.setup({ install_dir = vim.fn.stdpath("data") .. "/site" })
+
+			local function use_proxy()
+				local parsers = require("nvim-treesitter.parsers")
+				for _, lang in ipairs(treesitter.languages) do
+					local info = parsers[lang] and parsers[lang].install_info
+					if info and info.url and info.url:match("^https://github%.com/") then
+						info.url = github.proxy_url(info.url)
+					end
+				end
+			end
+
+			vim.api.nvim_create_autocmd("User", {
+				group = vim.api.nvim_create_augroup("user.treesitter.proxy", { clear = true }),
+				pattern = "TSUpdate",
+				callback = use_proxy,
+			})
+			use_proxy()
+
+			if vim.fn.executable("tree-sitter") ~= 1 then
+				return
+			end
+			local ok, installed = pcall(ts.get_installed)
+			local installed_set = {}
+			if ok and type(installed) == "table" then
+				for _, lang in ipairs(installed) do
+					installed_set[lang] = true
+				end
+			end
+			local missing = vim.tbl_filter(function(lang)
+				return not installed_set[lang]
+			end, treesitter.languages)
+			if #missing == 0 then
+				return
+			end
+
+			ts.install(missing, { summary = true }):await(function(err)
+				if err then
+					return vim.notify("nvim-treesitter: parser install failed\n" .. tostring(err), vim.log.levels.ERROR)
+				end
+				vim.schedule(function()
+					treesitter.clear_cache()
+					for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+						if vim.api.nvim_buf_is_loaded(buf) then
+							treesitter.attach(buf)
+						end
+					end
+				end)
+			end)
+		end,
+	},
+	{
+		"L3MON4D3/LuaSnip",
+		submodules = false,
+		event = { "InsertEnter", "CmdlineEnter" },
+		keys = {
+			{ "<C-h>", "<Plug>luasnip-next-choice", mode = { "i", "s" }, desc = "Next snippet choice" },
+		},
+		config = function()
+			require("luasnip").config.set_config({
 				history = true,
 				updateevents = "TextChanged,TextChangedI",
 				enable_autosnippets = true,
@@ -12,7 +77,6 @@ return {
 			require("luasnip.loaders.from_lua").lazy_load({
 				paths = { vim.fn.stdpath("config") .. "/snippets" },
 			})
-			vim.keymap.set({ "i", "s" }, "<C-h>", "<Plug>luasnip-next-choice", { desc = "Next snippet choice" })
 		end,
 	},
 	{
@@ -72,7 +136,6 @@ return {
 					},
 				},
 			},
-			-- blink.cmp downloads its prebuilt fuzzy matcher for the checked out tag on its own.
 			fuzzy = { implementation = "prefer_rust_with_warning" },
 		},
 	},
@@ -92,32 +155,48 @@ return {
 		},
 		opts = {
 			format_on_save = function(bufnr)
-				if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
-					return
+				if not (vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat) then
+					return { timeout_ms = 1000, lsp_format = "fallback" }
 				end
-				return { timeout_ms = 1000, lsp_format = "fallback" }
 			end,
 			formatters_by_ft = {
-				yaml = { "yamlfmt" },
-				nix = { "alejandra" },
-				lua = { "stylua" },
-				rust = { "rustfmt" },
-				python = { "ruff_format" },
 				c = { "clang_format" },
+				cls = { "tex-fmt" },
 				cpp = { "clang_format" },
 				css = { "dprint" },
-				markdown = { "prettier" },
-				javascript = { "prettier" },
-				typescript = { "prettier" },
 				html = { "prettier" },
+				javascript = { "prettier" },
 				json = { "jq" },
 				jsonc = { "prettier" },
+				lua = { "stylua" },
+				markdown = { "prettier" },
+				nix = { "alejandra" },
+				python = { "ruff_format" },
+				rust = { "rustfmt" },
 				tex = { "tex-fmt" },
-				cls = { "tex-fmt" },
+				typescript = { "prettier" },
+				yaml = { "yamlfmt" },
 			},
 			formatters = {
 				["tex-fmt"] = { prepend_args = { "--nowrap" } },
 			},
 		},
+	},
+	{
+		"lervag/vimtex",
+		ft = { "tex", "bib" },
+		init = function()
+			vim.g.vimtex_view_method = "general"
+			vim.g.vimtex_view_general_viewer = "echo"
+			vim.g.vimtex_compiler_method = "latexmk"
+			vim.g.vimtex_fold_enabled = 1
+			vim.g.vimtex_compiler_latexmk = {
+				aux_dir = vim.fn.isdirectory("/dev/shm") == 1 and "/dev/shm/" or nil,
+				out_dir = "./",
+				callback = 1,
+				continuous = 1,
+				options = { "-synctex=0" },
+			}
+		end,
 	},
 }
