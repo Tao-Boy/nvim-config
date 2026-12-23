@@ -1,6 +1,6 @@
 local M = {}
 
-local default_proxy = "https://gh-proxy.org/github.com/"
+local default_proxy = "https://v4.gh-proxy.org/github.com/"
 local direct_prefix = "https://github.com/"
 
 local function get_prefix()
