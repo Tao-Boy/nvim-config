@@ -23,7 +23,7 @@ autocmd("FileType", {
 autocmd("TextYankPost", {
 	desc = "Highlight yanked text",
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op()
 	end,
 })
 
