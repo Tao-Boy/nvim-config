@@ -30,6 +30,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 return {
 	{
 		github.source("folke/flash.nvim"),
+		main = "flash",
 		keys = {
 			{
 				",",
@@ -52,6 +53,7 @@ return {
 	},
 	{
 		github.source("stevearc/oil.nvim"),
+		main = "oil",
 		lazy = not has_dir_arg,
 		cmd = "Oil",
 		keys = {
@@ -83,6 +85,7 @@ return {
 	},
 	{
 		github.source("hedyhli/outline.nvim"),
+		main = "outline",
 		cmd = { "Outline", "OutlineOpen" },
 		keys = {
 			{ "<leader>o", "<Cmd>Outline<CR>", desc = "Outline" },
@@ -93,6 +96,7 @@ return {
 	},
 	{
 		github.source("akinsho/toggleterm.nvim"),
+		main = "toggleterm",
 		cmd = { "ToggleTerm", "TermExec" },
 		keys = {
 			{ [[<C-\>]], "<Cmd>ToggleTerm<CR>", mode = { "n", "t" }, desc = "Toggle Terminal" },
@@ -111,6 +115,7 @@ return {
 	},
 	{
 		github.source("windwp/nvim-autopairs"),
+		main = "nvim-autopairs",
 		event = "InsertEnter",
 		opts = {},
 	},
