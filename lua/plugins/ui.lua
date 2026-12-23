@@ -98,9 +98,6 @@ return {
 			vim.keymap.set({ "n", "x" }, "<leader>fw", pick("grep_word", { live = true }), { desc = "Visual selection or word" })
 		end,
 	},
-	{ github.source("nvim-tree/nvim-web-devicons"), lazy = true },
-	{ github.source("MunifTanjim/nui.nvim"), lazy = true },
-	{ github.source("nvim-lua/plenary.nvim"), lazy = true },
 	{
 		github.source("folke/persistence.nvim"),
 		event = { "BufReadPost", "BufNewFile" },
@@ -147,7 +144,6 @@ return {
 				{ "<leader>c", group = "Code Operations" },
 				{ "<leader>f", group = "Find Operations" },
 				{ "<leader>l", group = "Latex" },
-				{ "<leader>t", group = "Typst" },
 			})
 		end,
 	},
