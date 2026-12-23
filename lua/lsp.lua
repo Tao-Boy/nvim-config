@@ -1,5 +1,3 @@
-local icons = require("utils.icons")
-
 vim.lsp.log.set_level(vim.log.levels.OFF)
 
 -- Server configs are auto-discovered from `lsp/*.lua`.
@@ -23,32 +21,16 @@ vim.diagnostic.config({
 	float = { severity_sort = true, source = "if_many" },
 	signs = {
 		text = {
-			[vim.diagnostic.severity.ERROR] = icons.diagnostic.Error,
-			[vim.diagnostic.severity.WARN] = icons.diagnostic.Warning,
-			[vim.diagnostic.severity.HINT] = icons.diagnostic.Hint,
-			[vim.diagnostic.severity.INFO] = icons.diagnostic.Information,
+			[vim.diagnostic.severity.ERROR] = " ",
+			[vim.diagnostic.severity.WARN] = " ",
+			[vim.diagnostic.severity.HINT] = "󰌵 ",
+			[vim.diagnostic.severity.INFO] = " ",
 		},
 	},
 })
 
 for _, lhs in ipairs({ "gO", "gra", "gri", "grn", "grr", "grt", "grx" }) do
 	pcall(vim.keymap.del, lhs == "gra" and { "n", "x" } or "n", lhs)
-end
-
-local function set_keymaps(buf)
-	local function map(lhs, rhs, desc, mode)
-		vim.keymap.set(mode or "n", lhs, rhs, { buffer = buf, silent = true, desc = desc })
-	end
-	map("gd", vim.lsp.buf.definition, "[D]efinition")
-	map("gD", vim.lsp.buf.declaration, "[D]eclaration")
-	map("gr", vim.lsp.buf.references, "[R]eferences")
-	map("gi", vim.lsp.buf.implementation, "[I]mplementations")
-	map("gt", vim.lsp.buf.type_definition, "Goto T[y]pe Definition")
-	map("gO", vim.lsp.buf.document_symbol, "Doc symb[O]ls")
-	map("gK", vim.lsp.buf.signature_help, "LSP Signature help")
-	map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction", { "n", "x" })
-	map("<leader>cn", vim.lsp.buf.rename, "[C]ode Item Re[N]ame")
-	map("<leader>cd", vim.diagnostic.open_float, "[C]ode [D]iagnostic")
 end
 
 local group = vim.api.nvim_create_augroup("user.lsp", { clear = true })
@@ -62,7 +44,20 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		if not client then
 			return
 		end
-		set_keymaps(buf)
+
+		local function map(lhs, rhs, desc, mode)
+			vim.keymap.set(mode or "n", lhs, rhs, { buffer = buf, silent = true, desc = desc })
+		end
+		map("gd", vim.lsp.buf.definition, "[D]efinition")
+		map("gD", vim.lsp.buf.declaration, "[D]eclaration")
+		map("gr", vim.lsp.buf.references, "[R]eferences")
+		map("gi", vim.lsp.buf.implementation, "[I]mplementations")
+		map("gt", vim.lsp.buf.type_definition, "Goto T[y]pe Definition")
+		map("gO", vim.lsp.buf.document_symbol, "Doc symb[O]ls")
+		map("gK", vim.lsp.buf.signature_help, "LSP Signature help")
+		map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction", { "n", "x" })
+		map("<leader>cn", vim.lsp.buf.rename, "[C]ode Item Re[N]ame")
+		map("<leader>cd", vim.diagnostic.open_float, "[C]ode [D]iagnostic")
 
 		if client:supports_method("textDocument/inlayHint", buf) then
 			vim.lsp.inlay_hint.enable(true, { bufnr = buf })

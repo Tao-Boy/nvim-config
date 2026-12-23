@@ -4,9 +4,25 @@ vim.g.have_nerd_font = true
 vim.g.no_plugin_maps = true
 vim.g.tex_flavor = "latex"
 
--- Disable unused remote-plugin providers (avoids ~100ms provider probing on Python/Ruby/Node files).
+-- Disable unused remote-plugin providers and built-in plugins.
 for _, provider in ipairs({ "node", "perl", "python3", "ruby" }) do
 	vim.g["loaded_" .. provider .. "_provider"] = 0
+end
+for _, plugin in ipairs({
+	"2html_plugin",
+	"gzip",
+	"matchit",
+	"netrw",
+	"netrwPlugin",
+	"rplugin",
+	"tar",
+	"tarPlugin",
+	"tohtml",
+	"tutor",
+	"zip",
+	"zipPlugin",
+}) do
+	vim.g["loaded_" .. plugin] = 1
 end
 
 local opt = vim.opt
@@ -31,9 +47,11 @@ opt.scrolloff = 0
 opt.sidescrolloff = 8
 opt.title = false
 
--- Statusline / cmdline (managed by lualine + noice)
+-- Statusline, tabline & cmdline
 opt.laststatus = 3
 opt.statusline = " "
+opt.tabline = " "
+opt.showtabline = 2
 opt.cmdheight = 0
 opt.showcmd = false
 opt.showmode = false
@@ -87,4 +105,52 @@ vim.schedule(function()
 	opt.clipboard = "unnamedplus"
 end)
 
-vim.cmd.colorscheme("catppuccin")
+-- Transparent backgrounds and custom highlights, re-applied after every :colorscheme.
+local set_hl = vim.api.nvim_set_hl
+local rainbow = {
+	RainbowRed = "#E06C75",
+	RainbowYellow = "#E5C07B",
+	RainbowBlue = "#61AFEF",
+	RainbowOrange = "#D19A66",
+	RainbowGreen = "#98C379",
+	RainbowViolet = "#C678DD",
+	RainbowCyan = "#56B6C2",
+}
+local transparent_groups = {
+	"Normal",
+	"NormalFloat",
+	"FloatBorder",
+	"Pmenu",
+	"StatusLine",
+	"TabLineFill",
+	"SignColumn",
+	"CursorLine",
+	"WinBar",
+	"WinBarNC",
+}
+
+local function apply_highlights()
+	for name, fg in pairs(rainbow) do
+		set_hl(0, name, { fg = fg })
+	end
+	set_hl(0, "WinSeparator", { fg = "#878787" })
+	for _, group in ipairs(transparent_groups) do
+		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+		hl.bg, hl.ctermbg = nil, nil
+		set_hl(0, group, hl)
+	end
+	set_hl(0, "StatusLineNC", { link = "StatusLine" })
+	set_hl(0, "StatusLineTerm", { link = "StatusLine" })
+	set_hl(0, "StatusLineTermNC", { link = "StatusLine" })
+	set_hl(0, "CursorLineNr", { fg = "#ff9e64", bold = true })
+	set_hl(0, "FoldColumn", { fg = "#ffffff", bg = "NONE", bold = true })
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("user.highlights", { clear = true }),
+	callback = apply_highlights,
+})
+
+if not pcall(vim.cmd.colorscheme, "catppuccin") then
+	apply_highlights()
+end

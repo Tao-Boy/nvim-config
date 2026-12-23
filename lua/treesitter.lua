@@ -71,11 +71,30 @@ local objects = {
 	r = { "^return_" },
 }
 local excluded = {
-	"call", "invocation", "parameter", "argument", "signature",
-	"declarator", "capture", "reference", "identifier", "name",
-	"body", "list", "heritage", "type", "pointer",
+	"call",
+	"invocation",
+	"parameter",
+	"argument",
+	"signature",
+	"declarator",
+	"capture",
+	"reference",
+	"identifier",
+	"name",
+	"body",
+	"list",
+	"heritage",
+	"type",
+	"pointer",
 }
-local param_lists = { "parameters", "parameter_list", "arguments", "argument_list", "type_arguments", "type_parameters" }
+local param_lists = {
+	"parameters",
+	"parameter_list",
+	"arguments",
+	"argument_list",
+	"type_arguments",
+	"type_parameters",
+}
 
 local function matches(node_type, patterns)
 	for _, p in ipairs(patterns) do
