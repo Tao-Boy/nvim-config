@@ -1,6 +1,6 @@
--- Requires the latest Neovim release (0.12+): vim.pack, ui2-era APIs, treesitter selection.
-if vim.fn.has("nvim-0.12") == 0 then
-	vim.api.nvim_echo({ { "This config requires Neovim >= 0.12", "ErrorMsg" } }, true, {})
+-- Requires Neovim 0.13 or newer.
+if vim.fn.has("nvim-0.13") == 0 then
+	vim.api.nvim_echo({ { "This config requires Neovim >= 0.13", "ErrorMsg" } }, true, {})
 	return
 end
 
