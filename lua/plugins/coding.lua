@@ -19,6 +19,7 @@ return {
 	},
 	{
 		github.source("saghen/blink.cmp"),
+		main = "blink.cmp",
 		dependencies = { github.source("L3MON4D3/LuaSnip") },
 		version = vim.version.range("1"),
 		event = { "InsertEnter", "CmdlineEnter" },
@@ -80,6 +81,7 @@ return {
 	},
 	{
 		github.source("stevearc/conform.nvim"),
+		main = "conform",
 		event = { "BufReadPre", "BufNewFile" },
 		cmd = { "ConformInfo" },
 		keys = {

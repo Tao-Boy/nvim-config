@@ -125,6 +125,7 @@ return {
 	},
 	{
 		github.source("folke/persistence.nvim"),
+		main = "persistence",
 		event = { "BufReadPost", "BufNewFile" },
 		keys = {
 			{ "<leader>qs", function() require("persistence").load() end, desc = "Restore Session" },
@@ -136,6 +137,7 @@ return {
 	},
 	{
 		github.source("folke/noice.nvim"),
+		main = "noice",
 		dependencies = { github.source("MunifTanjim/nui.nvim") },
 		event = "VeryLazy",
 		opts = {
