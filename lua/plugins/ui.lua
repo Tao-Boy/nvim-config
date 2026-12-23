@@ -1,4 +1,4 @@
-local icons = require("utils.custom").icons
+local icons = require("utils.icons")
 
 local function lsp_clients()
 	local names = vim.tbl_map(function(client)
@@ -7,11 +7,36 @@ local function lsp_clients()
 	return #names > 0 and ("[%s]"):format(table.concat(names, " & ")) or ""
 end
 
+local dashboard_header = [[
+⣇⣿⠘⣿⣿⣿⡿⡿⣟⣟⢟⢟⢝⠵⡝⣿⡿⢂⣼⣿⣷⣌⠩⡫⡻⣝⠹⢿⣿⣷
+⡆⣿⣆⠱⣝⡵⣝⢅⠙⣿⢕⢕⢕⢕⢝⣥⢒⠅⣿⣿⣿⡿⣳⣌⠪⡪⣡⢑⢝⣇
+⡆⣿⣿⣦⠹⣳⣳⣕⢅⠈⢗⢕⢕⢕⢕⢕⢈⢆⠟⠋⠉⠁⠉⠉⠁⠈⠼⢐⢕⢽
+⡆⢰⣶⣶⣦⣝⢝⢕⢕⠅⡆⢕⢕⢕⢕⢕⣴⠏⣠⡶⠛⡉⡉⡛⢶⣦⡀⠐⣕⢕
+⡝⡄⢻⢟⣿⣿⣷⣕⣕⣅⣿⣔⣕⣵⣵⣿⣿⢠⣿⢠⣮⡈⣌⠨⠅⠹⣷⡀⢱⢕
+⡝⡵⠟⠈⢀⣀⣀⡀⠉⢿⣿⣿⣿⣿⣿⣿⣿⣼⣿⢈⡋⠴⢿⡟⣡⡇⣿⡇⡀⢕
+⡝⠁⣠⣾⠟⡉⡉⡉⠻⣦⣻⣿⣿⣿⣿⣿⣿⣿⣿⣧⠸⣿⣦⣥⣿⡇⡿⣰⢗⢄
+⠁⢰⣿⡏⣴⣌⠈⣌⠡⠈⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣬⣉⣉⣁⣄⢖⢕⢕⢕
+⡀⢻⣿⡇⢙⠁⠴⢿⡟⣡⡆⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣵⣵⣿
+⡻⣄⣻⣿⣌⠘⢿⣷⣥⣿⠇⣿⣿⣿⣿⣿⣿⠛⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣷⢄⠻⣿⣟⠿⠦⠍⠉⣡⣾⣿⣿⣿⣿⣿⣿⢸⣿⣦⠙⣿⣿⣿⣿⣿⣿⣿⣿⠟
+⡕⡑⣑⣈⣻⢗⢟⢞⢝⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⢉⡠⡲⡫⡪⡪⡣
+⡝⡵⡈⢟⢕⢕⢕⢕⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⡝⡵⡕⡀⠑⠳⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⢉⡠⡲⡫⡪⡪⡣]]
+
 return {
 	{
 		"folke/snacks.nvim",
 		lazy = false,
 		priority = 1000,
+		keys = {
+			{ "<leader>ff", function() Snacks.picker.files() end, desc = "Find Files" },
+			{ "<leader>fg", function() Snacks.picker.grep() end, desc = "Grep" },
+			{ "<leader>fb", function() Snacks.picker.buffers() end, desc = "Buffers" },
+			{ "<leader>fr", function() Snacks.picker.recent() end, desc = "Recent" },
+			{ "<leader>fd", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
+			{ "<leader>fc", function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end, desc = "Find Config File" },
+			{ "<leader>fw", function() Snacks.picker.grep_word({ live = true }) end, mode = { "n", "x" }, desc = "Visual selection or word" },
+		},
 		opts = {
 			bigfile = { enabled = true },
 			quickfile = { enabled = true },
@@ -34,24 +59,7 @@ return {
 				},
 			},
 			dashboard = {
-				preset = {
-					header = [[
-⣇⣿⠘⣿⣿⣿⡿⡿⣟⣟⢟⢟⢝⠵⡝⣿⡿⢂⣼⣿⣷⣌⠩⡫⡻⣝⠹⢿⣿⣷
-⡆⣿⣆⠱⣝⡵⣝⢅⠙⣿⢕⢕⢕⢕⢝⣥⢒⠅⣿⣿⣿⡿⣳⣌⠪⡪⣡⢑⢝⣇
-⡆⣿⣿⣦⠹⣳⣳⣕⢅⠈⢗⢕⢕⢕⢕⢕⢈⢆⠟⠋⠉⠁⠉⠉⠁⠈⠼⢐⢕⢽
-⡆⢰⣶⣶⣦⣝⢝⢕⢕⠅⡆⢕⢕⢕⢕⢕⣴⠏⣠⡶⠛⡉⡉⡛⢶⣦⡀⠐⣕⢕
-⡝⡄⢻⢟⣿⣿⣷⣕⣕⣅⣿⣔⣕⣵⣵⣿⣿⢠⣿⢠⣮⡈⣌⠨⠅⠹⣷⡀⢱⢕
-⡝⡵⠟⠈⢀⣀⣀⡀⠉⢿⣿⣿⣿⣿⣿⣿⣿⣼⣿⢈⡋⠴⢿⡟⣡⡇⣿⡇⡀⢕
-⡝⠁⣠⣾⠟⡉⡉⡉⠻⣦⣻⣿⣿⣿⣿⣿⣿⣿⣿⣧⠸⣿⣦⣥⣿⡇⡿⣰⢗⢄
-⠁⢰⣿⡏⣴⣌⠈⣌⠡⠈⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣬⣉⣉⣁⣄⢖⢕⢕⢕
-⡀⢻⣿⡇⢙⠁⠴⢿⡟⣡⡆⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣵⣵⣿
-⡻⣄⣻⣿⣌⠘⢿⣷⣥⣿⠇⣿⣿⣿⣿⣿⣿⠛⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣷⢄⠻⣿⣟⠿⠦⠍⠉⣡⣾⣿⣿⣿⣿⣿⣿⢸⣿⣦⠙⣿⣿⣿⣿⣿⣿⣿⣿⠟
-⡕⡑⣑⣈⣻⢗⢟⢞⢝⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⢉⡠⡲⡫⡪⡪⡣
-⡝⡵⡈⢟⢕⢕⢕⢕⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⡝⡵⡕⡀⠑⠳⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⢉⡠⡲⡫⡪⡪⡣
-					]],
-				},
+				preset = { header = dashboard_header },
 				sections = {
 					{ section = "header" },
 					{ section = "keys", padding = 1 },
@@ -63,22 +71,6 @@ return {
 		config = function(_, opts)
 			local Snacks = require("snacks")
 			Snacks.setup(opts)
-
-			local function pick(name, picker_opts)
-				return function()
-					Snacks.picker[name](picker_opts)
-				end
-			end
-
-			vim.keymap.set("n", "<leader>ff", pick("files"), { desc = "Find Files" })
-			vim.keymap.set("n", "<leader>fg", pick("grep"), { desc = "Grep" })
-			vim.keymap.set("n", "<leader>fb", pick("buffers"), { desc = "Buffers" })
-			vim.keymap.set("n", "<leader>fr", pick("recent"), { desc = "Recent" })
-			vim.keymap.set("n", "<leader>fd", pick("diagnostics"), { desc = "Diagnostics" })
-			vim.keymap.set("n", "<leader>fc", pick("files", { cwd = vim.fn.stdpath("config") }), { desc = "Find Config File" })
-			vim.keymap.set({ "n", "x" }, "<leader>fw", pick("grep_word", { live = true }), { desc = "Visual selection or word" })
-
-			-- Toggles
 			Snacks.toggle.diagnostics():map("<leader>td")
 			Snacks.toggle.inlay_hints():map("<leader>th")
 			Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>tw")
@@ -111,7 +103,6 @@ return {
 		event = "VeryLazy",
 		opts = {
 			lsp = {
-				-- Native LspProgress -> vim.ui.progress_status in lualine handles LSP progress
 				progress = { enabled = false },
 				override = { ["vim.lsp.util.convert_input_to_markdown_lines"] = true },
 			},
@@ -144,23 +135,20 @@ return {
 				desc = "Buffer Local Keymaps (which-key)",
 			},
 		},
-		config = function()
-			local wk = require("which-key")
-			wk.setup({
-				show_help = false,
-				preset = "helix",
-				icons = { mappings = vim.g.have_nerd_font },
-				win = { border = "rounded", title_pos = "center" },
-			})
-			wk.add({
+		opts = {
+			show_help = false,
+			preset = "helix",
+			icons = { mappings = vim.g.have_nerd_font },
+			win = { border = "rounded", title_pos = "center" },
+			spec = {
 				{ "<leader>b", group = "Buffer Operations" },
 				{ "<leader>c", group = "Code Operations" },
 				{ "<leader>f", group = "Find Operations" },
 				{ "<leader>l", group = "Latex" },
 				{ "<leader>q", group = "Session" },
 				{ "<leader>t", group = "Toggle" },
-			})
-		end,
+			},
+		},
 	},
 	{
 		"nvim-lualine/lualine.nvim",
@@ -215,36 +203,38 @@ return {
 		"akinsho/bufferline.nvim",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		event = { "BufReadPost", "BufNewFile" },
-		config = function()
+		keys = {
+			{ "<leader>br", "<Cmd>BufferLineCloseRight<CR>", desc = "Delete Buffers to the Right" },
+			{ "<leader>bl", "<Cmd>BufferLineCloseLeft<CR>", desc = "Delete Buffers to the Left" },
+		},
+		init = function()
 			vim.o.tabline = " "
 			vim.o.showtabline = 2
-			require("bufferline").setup({
-				options = {
-					numbers = "none",
-					always_show_bufferline = true,
-					auto_toggle_bufferline = true,
-					diagnostics = "nvim_lsp",
-					diagnostics_update_in_insert = false,
-					diagnostics_update_on_event = true,
-					indicator = { style = "none" },
-					separator_style = { "", "" },
-					themeable = true,
-				},
-				highlights = {
-					background = { fg = "#787c99", bg = "none", bold = true, italic = true },
-					buffer_selected = { fg = "#ffffff", bg = "none", bold = true, italic = true },
-				},
-			})
-			vim.keymap.set("n", "<leader>br", "<Cmd>BufferLineCloseRight<CR>", { desc = "Delete Buffers to the Right" })
-			vim.keymap.set("n", "<leader>bl", "<Cmd>BufferLineCloseLeft<CR>", { desc = "Delete Buffers to the Left" })
 		end,
+		opts = {
+			options = {
+				numbers = "none",
+				always_show_bufferline = true,
+				auto_toggle_bufferline = true,
+				diagnostics = "nvim_lsp",
+				diagnostics_update_in_insert = false,
+				diagnostics_update_on_event = true,
+				indicator = { style = "none" },
+				separator_style = { "", "" },
+				themeable = true,
+			},
+			highlights = {
+				background = { fg = "#787c99", bg = "none", bold = true, italic = true },
+				buffer_selected = { fg = "#ffffff", bg = "none", bold = true, italic = true },
+			},
+		},
 	},
 	{
 		"Bekaboo/dropbar.nvim",
 		event = { "BufReadPost", "BufNewFile" },
-		config = function()
-			require("dropbar").setup({
-				icons = { kinds = { symbols = icons.kind_with_space } },
+		opts = function()
+			return {
+				icons = { kinds = { symbols = icons.kind } },
 				menu = { win_configs = { border = "rounded" } },
 				bar = {
 					hover = false,
@@ -274,7 +264,7 @@ return {
 						return { require("dropbar.utils").source.fallback({ sources.lsp, sources.treesitter }) }
 					end,
 				},
-			})
+			}
 		end,
 	},
 }

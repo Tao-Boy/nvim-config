@@ -13,18 +13,16 @@ require("config.keymaps")
 require("config.treesitter")
 require("config.lazy")
 
--- LSP & diagnostics are loaded with the first real file, after it has been drawn
--- (vim.lsp.enable() attaches to buffers whose FileType already fired).
-local load = require("utils.load")
-load.on(
-	{ "BufReadPre", "BufNewFile", "FileType" },
-	function()
-		load.later(function()
+-- Defer LSP & diagnostics until the first real file buffer is drawn.
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "FileType" }, {
+	group = vim.api.nvim_create_augroup("user.lsp.boot", { clear = true }),
+	callback = function(ev)
+		if vim.bo[ev.buf].buftype ~= "" then
+			return
+		end
+		vim.schedule(function()
 			require("config.lsp")
 		end)
+		return true
 	end,
-	nil,
-	function(ev)
-		return vim.bo[ev.buf].buftype == ""
-	end
-)
+})

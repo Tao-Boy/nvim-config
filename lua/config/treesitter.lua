@@ -1,8 +1,6 @@
--- Tree-sitter highlighting and folding use Neovim's native APIs.
--- nvim-treesitter supplies the parser binaries and language queries.
+-- Native Tree-sitter highlighting, folding, and node-based textobjects.
 local M = {}
 
--- Keep this list in sync with the languages used by the configuration.
 M.languages = {
 	"bash",
 	"cpp",
@@ -16,30 +14,26 @@ M.languages = {
 	"yaml",
 }
 
+local cache = {} ---@type table<string, {highlights: boolean, folds: boolean}>
+
+function M.clear_cache()
+	cache = {}
+end
+
 local function has_query(lang, name)
 	local ok, query = pcall(vim.treesitter.query.get, lang, name)
 	return ok and query ~= nil
 end
 
--- Per-language capability cache. Filetypes without a parser do not repeatedly search
--- the runtimepath on every FileType event.
-local cache = {} ---@type table<string, {highlights: boolean, folds: boolean}>
-
---- Invalidate cached language capabilities (call after installing new parsers).
-function M.clear_cache()
-	cache = {}
-end
-
 local function capabilities(lang)
 	if not cache[lang] then
-		local ok, parser_added = pcall(vim.treesitter.language.add, lang)
-		local highlights = ok and parser_added and has_query(lang, "highlights") or false
-		cache[lang] = { highlights = highlights, folds = highlights and has_query(lang, "folds") or false }
+		local ok, added = pcall(vim.treesitter.language.add, lang)
+		local hl = ok and added and has_query(lang, "highlights") or false
+		cache[lang] = { highlights = hl, folds = hl and has_query(lang, "folds") or false }
 	end
 	return cache[lang]
 end
 
---- Start treesitter highlighting and folding for `buf` when possible.
 ---@param buf integer
 function M.attach(buf)
 	local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
@@ -57,13 +51,10 @@ function M.attach(buf)
 	end
 end
 
-local group = vim.api.nvim_create_augroup("user.treesitter", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {
-	group = group,
-	desc = "Start treesitter",
+	group = vim.api.nvim_create_augroup("user.treesitter", { clear = true }),
+	desc = "Start native treesitter",
 	callback = function(ev)
-		-- Only file buffers. Scratch/plugin buffers either have no parser or start
-		-- treesitter themselves, such as markdown and help ftplugins.
 		local bt = vim.bo[ev.buf].buftype
 		if bt == "" or bt == "acwrite" then
 			M.attach(ev.buf)
@@ -71,10 +62,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
----------------------------------------------------------------------------
--- Textobjects (node-type based, no queries needed)
----------------------------------------------------------------------------
-
+-- Node-type textobjects (zero extra query files)
 local objects = {
 	f = { "function", "method", "lambda", "closure", "arrow_function" },
 	c = { "^class", "^struct", "^impl_item", "^trait_item", "^enum_item", "^enum_specifier", "^union", "^interface" },
@@ -82,25 +70,12 @@ local objects = {
 	l = { "^for_", "^while_", "^loop_expression", "^do_statement", "^repeat_statement" },
 	r = { "^return_" },
 }
--- Node types that merely *mention* one of the above (`function_call`, `class_body`, ...)
 local excluded = {
-	"call",
-	"invocation",
-	"parameter",
-	"argument",
-	"signature",
-	"declarator",
-	"capture",
-	"reference",
-	"identifier",
-	"name",
-	"body",
-	"list",
-	"heritage",
-	"type",
-	"pointer",
+	"call", "invocation", "parameter", "argument", "signature",
+	"declarator", "capture", "reference", "identifier", "name",
+	"body", "list", "heritage", "type", "pointer",
 }
-local lists = { "parameters", "parameter_list", "arguments", "argument_list", "type_arguments", "type_parameters" }
+local param_lists = { "parameters", "parameter_list", "arguments", "argument_list", "type_arguments", "type_parameters" }
 
 local function matches(node_type, patterns)
 	for _, p in ipairs(patterns) do
@@ -111,22 +86,21 @@ local function matches(node_type, patterns)
 	return false
 end
 
-local function find(node, key)
+local function find_target(node, key)
 	while node do
-		local node_type = node:type()
+		local t = node:type()
 		if key == "a" then
 			local parent = node:parent()
-			if parent and node:named() and matches(parent:type(), lists) then
+			if parent and node:named() and matches(parent:type(), param_lists) then
 				return node
 			end
-		elseif matches(node_type, objects[key]) and not matches(node_type, excluded) then
+		elseif matches(t, objects[key]) and not matches(t, excluded) then
 			return node
 		end
 		node = node:parent()
 	end
 end
 
----@return integer, integer, integer, integer
 local function inner_range(node)
 	local body = node:field("body")[1] or node:field("consequence")[1] or node
 	local count = body:named_child_count()
@@ -142,7 +116,6 @@ local function inner_range(node)
 	return sr, sc, er, ec
 end
 
----@return integer, integer, integer, integer
 local function outer_param_range(node)
 	local sr, sc, er, ec = node:range()
 	local next_sib, prev_sib = node:next_sibling(), node:prev_sibling()
@@ -166,9 +139,7 @@ end
 
 local function select_range(sr, sc, er, ec)
 	local max_row = math.max(vim.api.nvim_buf_line_count(0) - 1, 0)
-	sr = math.min(sr, max_row)
-	er = math.min(er, max_row)
-	-- treesitter ranges are end-exclusive
+	sr, er = math.min(sr, max_row), math.min(er, max_row)
 	if ec == 0 and er > sr then
 		er = er - 1
 		ec = #vim.fn.getline(er + 1)
@@ -185,20 +156,14 @@ end
 local function textobject(key, inner)
 	return function()
 		local ok, node = pcall(vim.treesitter.get_node, { ignore_injections = false })
-		node = ok and node and find(node, key)
+		node = ok and node and find_target(node, key)
 		if not node then
 			return
 		end
 		if key == "a" then
-			if inner then
-				select_range(node:range())
-			else
-				select_range(outer_param_range(node))
-			end
-		elseif inner then
-			select_range(inner_range(node))
+			select_range(inner and node:range() or outer_param_range(node))
 		else
-			select_range(node:range())
+			select_range(inner and inner_range(node) or node:range())
 		end
 	end
 end
