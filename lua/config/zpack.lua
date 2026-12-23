@@ -8,6 +8,3 @@ require("zpack").setup({
 	defaults = { confirm = false },
 	performance = { vim_loader = true },
 })
-
--- Rebuild any grammar whose parser is missing, including an existing checkout from an older setup.
-require("config.treesitter").build_all()
