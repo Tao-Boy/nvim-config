@@ -13,7 +13,6 @@ M.languages = {
 	"python",
 	"rust",
 	"toml",
-	"typst",
 	"yaml",
 }
 

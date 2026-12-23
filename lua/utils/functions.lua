@@ -34,23 +34,6 @@ local function odd_dollars_before_cursor()
 	return dollars % 2 == 1
 end
 
-M.in_typ_mathzone = function()
-	local ok, node = pcall(vim.treesitter.get_node, { ignore_injections = false })
-	if not ok or not node then
-		return odd_dollars_before_cursor()
-	end
-	while node do
-		if node:type() == "math" then
-			return true
-		end
-		node = node:parent()
-	end
-	return false
-end
-
-M.in_typ_text = function()
-	return not M.in_typ_mathzone()
-end
 
 M.in_md_mathzone = function()
 	local math_types = { latex_span = true, latex_block = true }

@@ -147,7 +147,6 @@ return {
 				{ "<leader>c", group = "Code Operations" },
 				{ "<leader>f", group = "Find Operations" },
 				{ "<leader>l", group = "Latex" },
-				{ "<leader>t", group = "Typst" },
 			})
 		end,
 	},

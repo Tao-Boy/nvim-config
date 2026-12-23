@@ -6,7 +6,7 @@ end
 
 autocmd("FileType", {
 	desc = "Soft wrap for prose filetypes",
-	pattern = { "markdown", "markdown.mdx", "typst", "tex" },
+	pattern = { "markdown", "markdown.mdx", "tex" },
 	command = "setlocal wrap",
 })
 
