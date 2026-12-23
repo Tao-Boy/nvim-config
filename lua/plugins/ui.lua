@@ -143,7 +143,6 @@ return {
 			local wk = require("which-key")
 			wk.setup({ show_help = false, preset = "helix", icons = { mappings = vim.g.have_nerd_font }, win = { border = "rounded", title_pos = "center" } })
 			wk.add({
-				{ "<leader>a", group = "AI (Avante)" },
 				{ "<leader>b", group = "Buffer Operations" },
 				{ "<leader>c", group = "Code Operations" },
 				{ "<leader>f", group = "Find Operations" },

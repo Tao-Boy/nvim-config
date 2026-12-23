@@ -4,10 +4,6 @@
       "rev": "8f449f085441b134cc7c14f7b4cb55b881f6871a",
       "src": "https://gh-proxy.org/https://github.com/L3MON4D3/LuaSnip"
     },
-    "avante.nvim": {
-      "rev": "4f49656657d0e1b55a03c23510ccc1ef1eeaa9e9",
-      "src": "https://gh-proxy.org/https://github.com/yetone/avante.nvim"
-    },
     "blink.cmp": {
       "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
       "src": "https://gh-proxy.org/https://github.com/saghen/blink.cmp",
@@ -32,14 +28,6 @@
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://gh-proxy.org/https://github.com/nvim-lualine/lualine.nvim"
-    },
-    "mega.cmdparse": {
-      "rev": "47ea5b1b23059fbb79a8e262002f32e7cd8aed90",
-      "src": "https://gh-proxy.org/https://github.com/ColinKennedy/mega.cmdparse"
-    },
-    "mega.logging": {
-      "rev": "194ad8c300186e73c3eb1ebeb3ede42eb219be3b",
-      "src": "https://gh-proxy.org/https://github.com/ColinKennedy/mega.logging"
     },
     "noice.nvim": {
       "rev": "7bfd942445fb63089b59f97ca487d605e715f155",
