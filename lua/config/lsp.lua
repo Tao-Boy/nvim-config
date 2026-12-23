@@ -11,7 +11,11 @@ vim.lsp.enable({ "lua_ls", "ty", "rust_analyzer", "clangd", "texlab" })
 vim.diagnostic.config({
 	virtual_text = false,
 	severity_sort = true,
-	jump = { float = true },
+	jump = {
+		on_jump = function(_, bufnr)
+			vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+		end,
+	},
 	float = { severity_sort = true, source = "if_many" },
 	signs = {
 		text = {
